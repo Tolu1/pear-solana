@@ -100,7 +100,7 @@ export function WalletWall({ children }: { children: React.ReactNode }) {
                 ) : signingUp ? (
                   "Open the Pear window again"
                 ) : (
-                  "Connect Solana wallet"
+                  "Connect wallet"
                 )}
               </Button>
               <a
@@ -109,7 +109,7 @@ export function WalletWall({ children }: { children: React.ReactNode }) {
                 rel="noreferrer"
                 className="font-astra cursor-pointer text-center text-[14px] leading-[normal] tracking-[-0.06em] text-[#0E140E]/68 underline"
               >
-                Arc reviewer? Get $1
+                Want to try? Get $1
               </a>
             </div>
           </div>
