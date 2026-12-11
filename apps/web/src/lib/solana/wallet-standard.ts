@@ -9,15 +9,41 @@ export interface StandardWallet {
     "standard:connect"?: {
       connect: () => Promise<{ accounts: readonly { address: string }[] }>;
     };
+    "solana:signAndSendTransaction"?: unknown;
+    "solana:signTransaction"?: unknown;
   };
 }
 
+export type ConnectResult =
+  | { status: "connected"; address: string }
+  | { status: "rejected" }
+  | { status: "failed" };
+
 type Register = (...wallets: StandardWallet[]) => () => void;
 
+// Only wallets that can connect and sign a Solana payment: one that can sign
+// up but not pay would fail the user later, at checkout.
 function isSolanaWallet(wallet: StandardWallet) {
   return (
     wallet.chains.some((chain) => chain.startsWith("solana:")) &&
-    "standard:connect" in wallet.features
+    "standard:connect" in wallet.features &&
+    ("solana:signAndSendTransaction" in wallet.features ||
+      "solana:signTransaction" in wallet.features)
+  );
+}
+
+// Wallets report a cancelled request with code 4001 or a "rejected" error;
+// anything else (a locked wallet, a request already waiting) is not the user
+// saying no.
+function isUserRejection(error: unknown) {
+  const { code, name, message } = (error ?? {}) as {
+    code?: unknown;
+    name?: unknown;
+    message?: unknown;
+  };
+  return (
+    code === 4001 ||
+    /reject|denied|declined|cancel/i.test(`${String(name)} ${String(message)}`)
   );
 }
 
@@ -51,16 +77,18 @@ export function watchSolanaWallets(
     window.removeEventListener("wallet-standard:register-wallet", onRegister);
 }
 
-// Resolves with the wallet's address, or null when the user cancels.
 export async function connectSolanaWallet(
   wallet: StandardWallet,
-): Promise<string | null> {
+): Promise<ConnectResult> {
   const connect = wallet.features["standard:connect"];
-  if (!connect) return null;
+  if (!connect) return { status: "failed" };
   try {
     const { accounts } = await connect.connect();
-    return accounts[0]?.address ?? null;
-  } catch {
-    return null;
+    const address = accounts[0]?.address;
+    return address ? { status: "connected", address } : { status: "rejected" };
+  } catch (error) {
+    return isUserRejection(error)
+      ? { status: "rejected" }
+      : { status: "failed" };
   }
 }
