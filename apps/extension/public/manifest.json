@@ -3,7 +3,7 @@
   "name": "Pear",
   "version": "0.2.0",
   "description": "Early access preview of Pear's browser agent",
-  "permissions": ["tabs", "activeTab", "sidePanel", "debugger"],
+  "permissions": ["tabs", "activeTab", "sidePanel", "debugger", "storage"],
   "host_permissions": ["<all_urls>"],
   "icons": {
     "16": "icon.png",

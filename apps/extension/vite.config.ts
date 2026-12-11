@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
@@ -15,6 +15,32 @@ function playgroundManifest(isPlayground: boolean) {
       const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
       manifest.name = "Pear AI";
       manifest.host_permissions = ["<all_urls>"];
+      fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
+    },
+  };
+}
+
+// Adds the content script that hands the sign-up result from Pear's sign-up
+// page to the extension, matched to wherever that page is deployed.
+function connectBridgeManifest(connectUrl: string | undefined) {
+  return {
+    name: "connect-bridge-manifest",
+    apply: "build" as const,
+    writeBundle() {
+      if (!connectUrl) {
+        throw new Error("VITE_CONNECT_URL must be set to build the extension");
+      }
+      const { origin, pathname } = new URL(connectUrl);
+      const manifestPath = path.resolve(__dirname, "dist/manifest.json");
+      const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
+      manifest.content_scripts = [
+        ...(manifest.content_scripts ?? []),
+        {
+          matches: [`${origin}${pathname}*`],
+          js: ["connect-bridge.js"],
+          run_at: "document_start",
+        },
+      ];
       fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
     },
   };
@@ -37,6 +63,7 @@ export default defineConfig(({ mode }) => ({
       },
     }),
     playgroundManifest(mode === "playground"),
+    connectBridgeManifest(loadEnv(mode, process.cwd(), "VITE_").VITE_CONNECT_URL),
   ],
   resolve: {
     alias: {
@@ -49,6 +76,7 @@ export default defineConfig(({ mode }) => ({
         sidepanel: path.resolve(__dirname, "index.html"),
         content: path.resolve(__dirname, "src/lib/content.ts"),
         background: path.resolve(__dirname, "src/lib/background.ts"),
+        "connect-bridge": path.resolve(__dirname, "src/lib/connect-bridge.ts"),
       },
       output: {
         entryFileNames: "[name].js",

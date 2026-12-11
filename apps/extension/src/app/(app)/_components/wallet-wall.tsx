@@ -1,5 +1,4 @@
 import { Loader2 } from "lucide-react";
-import { useAccount } from "wagmi";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -10,14 +9,18 @@ import {
 import { cn } from "@/lib/utils";
 import { useViewportReady } from "@/hooks/use-viewport-ready";
 import { useConnectWallet } from "@/hooks/use-connect-wallet";
+import { useWatchSignUp } from "@/hooks/use-watch-sign-up";
+import { useWalletStore } from "@/stores/wallet.store";
 import youreEarly from "@/assets/images/youre-early.png";
 import { NetworkMarquee } from "./network-marquee";
 
 const REVIEW_CREDIT_FORM = "https://forms.gle/4YmdCJ5kjQWbDb7Q9";
 
 export function WalletWall({ children }: { children: React.ReactNode }) {
-  const { isConnected } = useAccount();
+  const isConnected = useWalletStore((state) => state.address !== null);
+  const signingUp = useWalletStore((state) => state.signingUp);
   const { mutate: connect, isPending } = useConnectWallet();
+  useWatchSignUp();
 
   // Vaul reads window.innerWidth when the drawer opens to scale the background.
   // The side panel reports 0 on its first frame, which makes that scale -Infinity.
@@ -81,6 +84,11 @@ export function WalletWall({ children }: { children: React.ReactNode }) {
               <div className="flex min-h-[52px] items-center justify-center">
                 <NetworkMarquee />
               </div>
+              {signingUp ? (
+                <p className="font-astra text-center text-[12px] leading-[normal] text-[#0E140E]/80">
+                  Finish signing up in the Pear window.
+                </p>
+              ) : null}
               <Button
                 onClick={() => connect()}
                 disabled={isPending}
@@ -89,8 +97,10 @@ export function WalletWall({ children }: { children: React.ReactNode }) {
               >
                 {isPending ? (
                   <Loader2 className="animate-spin" />
+                ) : signingUp ? (
+                  "Open the Pear window again"
                 ) : (
-                  "Connect with MetaMask"
+                  "Connect Solana wallet"
                 )}
               </Button>
               <a

@@ -1,17 +1,18 @@
-import { useAccount, useDisconnect } from "wagmi";
+import { useDisconnectWallet } from "@/hooks/use-disconnect-wallet";
+import { useWalletStore } from "@/stores/wallet.store";
 import { Button } from "@/components/ui/button";
 
 function Header() {
-  const { address } = useAccount();
-  const { disconnect } = useDisconnect();
+  const address = useWalletStore((state) => state.address);
+  const { mutate: disconnect } = useDisconnectWallet();
 
   const handleDisconnect = () => {
     disconnect();
   };
 
   const formattedAddress = address
-    ? `${address.substring(0, 6)}...${address.substring(address.length - 4)}`
-    : "0x12345...67890";
+    ? `${address.substring(0, 4)}...${address.substring(address.length - 4)}`
+    : "";
 
   return (
     <div className="h-[52px] p-6 flex justify-between items-center border-b border-[#0E140E]/80">
