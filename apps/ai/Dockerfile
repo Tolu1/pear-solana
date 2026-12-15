@@ -8,7 +8,7 @@ WORKDIR /app
 
 COPY . .
 
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+RUN pnpm install --frozen-lockfile
 
 RUN pnpm --filter @repo/agent-core build
 RUN pnpm --filter ai build
