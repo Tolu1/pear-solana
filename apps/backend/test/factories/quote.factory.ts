@@ -15,6 +15,7 @@ export function makeQuote(overrides: Partial<Quote> = {}): Quote {
     rate: '1.0',
     tokenId: 'usd-coin',
     priceImpact: null,
+    settlementAmount: null,
     expiresAt,
     consumedAt: null,
     createdAt,

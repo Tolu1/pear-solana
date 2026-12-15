@@ -12,7 +12,7 @@ export class CreatePaymentIntentDto {
 
   @IsNotEmpty()
   @IsString()
-  fromAddress: `0x${string}`;
+  fromAddress: string;
 
   @IsNotEmpty()
   @IsString()

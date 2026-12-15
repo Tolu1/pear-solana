@@ -5,6 +5,7 @@ import {
   type JupiterQuoteApiResponse,
 } from './interfaces/jupiter-quote-api-response.interface';
 import { type SwapQuote } from './interfaces/swap-quote.interface';
+import { type JupiterSwapApiResponse } from './interfaces/jupiter-swap-api-response.interface';
 import { NoSwapRouteException } from './exceptions/no-swap-route.exception';
 
 const DEFAULT_API_URL = 'https://lite-api.jup.ag';
@@ -22,8 +23,61 @@ export class JupiterService {
     outputMint: string,
     outAmount: bigint,
   ): Promise<SwapQuote> {
-    const baseUrl =
-      this.configService.get<string>('JUPITER_API_URL') || DEFAULT_API_URL;
+    const quote = await this.fetchExactOutQuote(
+      inputMint,
+      outputMint,
+      outAmount,
+    );
+    return toSwapQuote(quote);
+  }
+
+  /**
+   * An unsigned transaction, for `user` to sign, that swaps their token and
+   * delivers exactly `outAmount` of `outputMint` into `destinationTokenAccount`.
+   * The output never passes through the user's wallet or Pear's hands as
+   * anything but the final token.
+   */
+  async buildExactOutSwap(params: {
+    inputMint: string;
+    outputMint: string;
+    outAmount: bigint;
+    user: string;
+    destinationTokenAccount: string;
+  }): Promise<{ quote: SwapQuote; transaction: string }> {
+    const quote = await this.fetchExactOutQuote(
+      params.inputMint,
+      params.outputMint,
+      params.outAmount,
+    );
+    const response = await fetch(`${this.baseUrl()}/swap/v1/swap`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        quoteResponse: quote,
+        userPublicKey: params.user,
+        destinationTokenAccount: params.destinationTokenAccount,
+        wrapAndUnwrapSol: true,
+        dynamicComputeUnitLimit: true,
+        prioritizationFeeLamports: 'auto',
+      }),
+    });
+    if (!response.ok) {
+      throw new Error(`Jupiter swap returned ${response.status}`);
+    }
+    const swap = (await response.json()) as JupiterSwapApiResponse;
+    return { quote: toSwapQuote(quote), transaction: swap.swapTransaction };
+  }
+
+  private baseUrl(): string {
+    return this.configService.get<string>('JUPITER_API_URL') || DEFAULT_API_URL;
+  }
+
+  private async fetchExactOutQuote(
+    inputMint: string,
+    outputMint: string,
+    outAmount: bigint,
+  ): Promise<JupiterQuoteApiResponse> {
+    const baseUrl = this.baseUrl();
     const params = new URLSearchParams({
       inputMint,
       outputMint,
@@ -45,13 +99,16 @@ export class JupiterService {
       );
     }
 
-    const quote = (await response.json()) as JupiterQuoteApiResponse;
-    return {
-      inputMint: quote.inputMint,
-      inAmount: BigInt(quote.inAmount),
-      maxInAmount: BigInt(quote.otherAmountThreshold),
-      outAmount: BigInt(quote.outAmount),
-      priceImpact: Number(quote.priceImpactPct),
-    };
+    return (await response.json()) as JupiterQuoteApiResponse;
   }
+}
+
+function toSwapQuote(quote: JupiterQuoteApiResponse): SwapQuote {
+  return {
+    inputMint: quote.inputMint,
+    inAmount: BigInt(quote.inAmount),
+    maxInAmount: BigInt(quote.otherAmountThreshold),
+    outAmount: BigInt(quote.outAmount),
+    priceImpact: Number(quote.priceImpactPct),
+  };
 }

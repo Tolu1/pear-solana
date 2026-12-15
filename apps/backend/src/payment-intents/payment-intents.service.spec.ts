@@ -26,6 +26,13 @@ import {
   makeTxHash,
 } from '../../test/factories';
 
+import { SolanaPaymentsService } from '../solana-payments/solana-payments.service';
+import { PaymentIntentMismatchException } from './exceptions/payment-intent-mismatch.exception';
+
+const SOLANA_PAYER = '6Yh9zxU31jEDeMy7qSTn3wx2BezHuKffwuzFd8w58N2k';
+const SOLANA_SIGNATURE =
+  '5VERv8NMvzbJMEkV8xnrLkEaWRtSz9CosKDYjCJjBRnbJLgp8uirBgmQpjKhoR4tjF3ZpRzrFmBV6UjKdiSZkQUW';
+
 describe('PaymentIntentsService', () => {
   let service: PaymentIntentsService;
   let repo: DeepMocked<PaymentIntentsRepository>;
@@ -34,6 +41,7 @@ describe('PaymentIntentsService', () => {
   let tokensService: DeepMocked<TokensService>;
   let blockchainService: DeepMocked<BlockchainService>;
   let cctpService: DeepMocked<CctpService>;
+  let solanaPayments: DeepMocked<SolanaPaymentsService>;
 
   beforeEach(async () => {
     repo = createMock<PaymentIntentsRepository>();
@@ -42,6 +50,7 @@ describe('PaymentIntentsService', () => {
     tokensService = createMock<TokensService>();
     blockchainService = createMock<BlockchainService>();
     cctpService = createMock<CctpService>();
+    solanaPayments = createMock<SolanaPaymentsService>();
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -52,6 +61,7 @@ describe('PaymentIntentsService', () => {
         { provide: TokensService, useValue: tokensService },
         { provide: BlockchainService, useValue: blockchainService },
         { provide: CctpService, useValue: cctpService },
+        { provide: SolanaPaymentsService, useValue: solanaPayments },
       ],
     }).compile();
 
@@ -189,6 +199,82 @@ describe('PaymentIntentsService', () => {
         ForbiddenException,
       );
       expect(virtualCardService.get).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Solana payments', () => {
+    const solanaRail = makeTokenRail({
+      id: 'usdc-solana',
+      chainId: 0,
+      network: 'solana',
+    });
+
+    it('builds the transaction from the quote: payer token in, exact USDC out', async () => {
+      const quote = makeQuote({
+        tokenId: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263',
+        cryptoAmount: '272000',
+        settlementAmount: '5.121001',
+      });
+      jest
+        .spyOn(service, 'findOne')
+        .mockResolvedValue(
+          makePaymentIntent({
+            fromAddress: SOLANA_PAYER,
+            quote,
+            rail: solanaRail,
+          }),
+        );
+      solanaPayments.buildTransaction.mockResolvedValue('dHg=');
+
+      await expect(service.buildSolanaTransaction('pi_1')).resolves.toBe(
+        'dHg=',
+      );
+      expect(solanaPayments.buildTransaction).toHaveBeenCalledWith({
+        payer: SOLANA_PAYER,
+        tokenMint: quote.tokenId,
+        quotedTokenAmount: '272000',
+        usdcAmount: '5.121001',
+      });
+    });
+
+    it('verifies a Solana payment on Solana, not on an EVM chain', async () => {
+      const quote = makeQuote({ settlementAmount: '5.121001' });
+      const intent = makePaymentIntent({
+        status: PaymentIntentStatus.REQUIRES_TRANSFER,
+        fromAddress: SOLANA_PAYER,
+        quote,
+        rail: solanaRail,
+      });
+      jest.spyOn(service, 'findOne').mockResolvedValue(intent);
+      solanaPayments.assertPayment.mockRejectedValue(new Error('mismatch'));
+
+      await expect(service.submit(intent.id, SOLANA_SIGNATURE)).rejects.toThrow(
+        'mismatch',
+      );
+      expect(solanaPayments.assertPayment).toHaveBeenCalledWith(
+        SOLANA_SIGNATURE,
+        SOLANA_PAYER,
+        '5.121001',
+      );
+      expect(blockchainService.assertTransfer).not.toHaveBeenCalled();
+      expect(virtualCardService.issue).not.toHaveBeenCalled();
+    });
+
+    it('refuses a Solana intent for a quote that has no USDC settlement', async () => {
+      quotesService.findActive.mockResolvedValue(
+        makeQuote({ settlementAmount: null }),
+      );
+      tokensService.findRail.mockReturnValue(solanaRail);
+
+      await expect(
+        service.create({
+          quoteId: 'qt_1',
+          railId: 'usdc-solana',
+          fromAddress: SOLANA_PAYER,
+          merchantDomain: 'shop.example.com',
+        }),
+      ).rejects.toThrow(PaymentIntentMismatchException);
+      expect(repo.create).not.toHaveBeenCalled();
     });
   });
 

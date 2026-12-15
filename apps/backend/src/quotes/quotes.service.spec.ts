@@ -210,6 +210,7 @@ describe('QuotesService', () => {
         rate: '1.0',
         tokenId: 'usd-coin',
         priceImpact: null,
+        settlementAmount: null,
         expiresAt: new Date(),
         consumedAt: null,
         createdAt: new Date(),

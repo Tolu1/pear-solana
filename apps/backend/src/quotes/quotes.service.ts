@@ -23,6 +23,7 @@ interface CryptoCost {
   cryptoAmount: string;
   rate: string;
   priceImpact: string | null;
+  settlementAmount: string | null;
 }
 
 @Injectable()
@@ -42,16 +43,18 @@ export class QuotesService {
     }
 
     const cardCost = await this.virtualCardService.getCost(dto.amount);
-    const { cryptoAmount, rate, priceImpact } = isSolanaAddress(dto.tokenId)
-      ? await this.solanaCost(cardCost.total, dto.tokenId)
-      : {
-          ...(await this.fiatToCryptoService.convert(
-            cardCost.total,
-            dto.currencyCode,
-            dto.tokenId,
-          )),
-          priceImpact: null,
-        };
+    const { cryptoAmount, rate, priceImpact, settlementAmount } =
+      isSolanaAddress(dto.tokenId)
+        ? await this.solanaCost(cardCost.total, dto.tokenId)
+        : {
+            ...(await this.fiatToCryptoService.convert(
+              cardCost.total,
+              dto.currencyCode,
+              dto.tokenId,
+            )),
+            priceImpact: null,
+            settlementAmount: null,
+          };
 
     const expiresAt = new Date(Date.now() + QUOTE_TTL_MINUTES * 60 * 1000);
 
@@ -64,6 +67,7 @@ export class QuotesService {
       rate,
       tokenId: dto.tokenId,
       priceImpact,
+      settlementAmount,
       expiresAt,
     });
 
@@ -91,12 +95,13 @@ export class QuotesService {
         .toFixed(),
     );
 
+    const settlementAmount = fromRaw(usdcRaw, USDC_DECIMALS);
     if (mint === USDC_MINT) {
-      const cryptoAmount = fromRaw(usdcRaw, USDC_DECIMALS);
       return {
-        cryptoAmount,
-        rate: new Decimal(usdTotal).dividedBy(cryptoAmount).toFixed(),
+        cryptoAmount: settlementAmount,
+        rate: new Decimal(usdTotal).dividedBy(settlementAmount).toFixed(),
         priceImpact: null,
+        settlementAmount,
       };
     }
 
@@ -112,6 +117,7 @@ export class QuotesService {
       cryptoAmount,
       rate: new Decimal(usdTotal).dividedBy(cryptoAmount).toFixed(),
       priceImpact: swap.priceImpact.toString(),
+      settlementAmount,
     };
   }
 

@@ -190,6 +190,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/payment-intents/{id}/solana-transaction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Build the Solana transaction that swaps the payer token and pays Pear exactly the USDC owed */
+        post: operations["PaymentIntentsController_buildSolanaTransaction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/payment-intents/{id}/complete": {
         parameters: {
             query?: never;
@@ -285,6 +302,7 @@ export interface components {
             rate: string;
             tokenId: string;
             priceImpact: string | null;
+            settlementAmount: string | null;
             /** Format: date-time */
             expiresAt: string;
             /** Format: date-time */
@@ -338,6 +356,7 @@ export interface components {
             rate: string;
             tokenId: string;
             priceImpact: string | null;
+            settlementAmount: string | null;
             /** Format: date-time */
             expiresAt: string;
         };
@@ -389,6 +408,9 @@ export interface components {
         };
         SubmitPaymentIntentDto: {
             txHash: string;
+        };
+        SolanaTransactionResponseDto: {
+            transaction: string;
         };
         BetaAccessCodeDto: {
             code: string;
@@ -712,6 +734,41 @@ export interface operations {
             };
             /** @description On-chain transfer did not succeed */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PaymentIntentsController_buildSolanaTransaction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SolanaTransactionResponseDto"];
+                };
+            };
+            /** @description Payment intent not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Payment intent already paid, or the price moved */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

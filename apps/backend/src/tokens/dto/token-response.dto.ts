@@ -1,4 +1,3 @@
-import { type Address } from 'viem';
 import { Token } from '../interfaces/token.interface';
 import { TokenRail } from '../interfaces/token-rail.interface';
 
@@ -16,6 +15,6 @@ export class TokenRailResponseDto implements Omit<TokenRail, 'confirmations'> {
   tokenId: string;
   chainId: number;
   network: string;
-  tokenAddress: Address;
-  paymentAddress: Address;
+  tokenAddress: string;
+  paymentAddress: string;
 }

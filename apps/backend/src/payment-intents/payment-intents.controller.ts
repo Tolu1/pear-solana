@@ -20,13 +20,13 @@ import {
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
 import { ServiceAuthGuard } from '../common/guards/service-auth.guard';
-import { type Hash } from 'viem';
 import { PaymentIntentsService } from './payment-intents.service';
 import { PaymentIntentMapper } from './payment-intent.mapper';
 import { CreatePaymentIntentDto } from './dto/create-payment-intent.dto';
 import { SubmitPaymentIntentDto } from './dto/submit-payment-intent.dto';
 import { PaymentIntentResponseDto } from './dto/payment-intent-response.dto';
 import { PaymentIntentStatusResponseDto } from './dto/payment-intent-status-response.dto';
+import { SolanaTransactionResponseDto } from './dto/solana-transaction-response.dto';
 import { VirtualCardResponseDto } from '../virtual-card/dto/virtual-card-response.dto';
 
 @Controller('payment-intents')
@@ -92,11 +92,25 @@ export class PaymentIntentsController {
     @Param('id') id: string,
     @Body() dto: SubmitPaymentIntentDto,
   ): Promise<PaymentIntentResponseDto> {
-    const intent = await this.paymentIntentsService.submit(
-      id,
-      dto.txHash as Hash,
-    );
+    const intent = await this.paymentIntentsService.submit(id, dto.txHash);
     return PaymentIntentMapper.toResponse(intent);
+  }
+
+  @Post(':id/solana-transaction')
+  @ApiOperation({
+    summary:
+      'Build the Solana transaction that swaps the payer token and pays Pear exactly the USDC owed',
+  })
+  @ApiNotFoundResponse({ description: 'Payment intent not found' })
+  @ApiConflictResponse({
+    description: 'Payment intent already paid, or the price moved',
+  })
+  async buildSolanaTransaction(
+    @Param('id') id: string,
+  ): Promise<SolanaTransactionResponseDto> {
+    const transaction =
+      await this.paymentIntentsService.buildSolanaTransaction(id);
+    return { transaction };
   }
 
   @Post(':id/complete')

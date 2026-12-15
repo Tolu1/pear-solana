@@ -1,18 +1,16 @@
-import { formatUnits } from "viem";
 import { useDetectedPaymentStore } from "@/stores/detected-payment.store";
 import { usePaymentIntentStore } from "@/stores/payment-intent.store";
-import { getCurrencySymbol } from "@/lib/utils";
-
-const USDC_DECIMALS = 6;
+import { useQuoteStore } from "@/stores/quote.store";
+import { formatCompactAmount, getCurrencySymbol } from "@/lib/utils";
 
 function PaymentCompleted() {
   const { payment } = useDetectedPaymentStore();
   const { intent, transactionUrl } = usePaymentIntentStore();
+  const payWith = useQuoteStore((state) => state.payWith);
 
   if (!payment || !intent) return null;
 
   const currencySymbol = getCurrencySymbol(payment.currencyCode);
-  const cryptoAmount = formatUnits(intent.cryptoAmount, USDC_DECIMALS);
 
   return (
     <div className="flex h-full flex-col justify-center gap-2.5">
@@ -76,7 +74,9 @@ function PaymentCompleted() {
       <div className="flex flex-col gap-2 rounded-[16px] bg-white/72 p-2.5 text-xs tracking-[-0.04em] text-[#0E140E]/70">
         <div className="flex h-[15px] justify-between font-bold">
           <p>Total Paid</p>
-          <p className="font-mono tracking-normal">{cryptoAmount} USDC</p>
+          <p className="font-mono tracking-normal">
+            {formatCompactAmount(intent.cryptoAmount)} {payWith?.symbol}
+          </p>
         </div>
         <div className="h-[1px] bg-[#D6D58B]" />
         <div className="flex h-[15px] justify-between">

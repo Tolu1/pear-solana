@@ -7,6 +7,10 @@ export const TOKEN_PROGRAM_IDS = [
 ];
 
 export const SOL_DECIMALS = 9;
+export const USDC_DECIMALS = 6;
+
+/** Pear's Solana wallet, where every payment lands as USDC. */
+export const PEAR_SOLANA_WALLET = '2mHe6s4mjvJXrBKDbWwwchYWG7WNpwZwCbJ2vcbwR2MV';
 
 /** SOL left in the wallet for network fees and rent. */
 export const SOL_FEE_RESERVE_LAMPORTS = 10_000_000n;

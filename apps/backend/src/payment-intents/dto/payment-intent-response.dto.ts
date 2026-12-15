@@ -1,4 +1,3 @@
-import { type Address } from 'viem';
 import { PaymentIntent } from '../interfaces/payment-intent.interface';
 import { Quote } from '../../quotes/interfaces/quote.interface';
 import { TokenRail } from '../../tokens/interfaces/token-rail.interface';
@@ -11,7 +10,7 @@ export class PaymentIntentResponseDto implements Omit<
 > {
   id: string;
   status: PaymentIntentStatus;
-  fromAddress: Address;
+  fromAddress: string;
   merchantDomain: string;
   metadata: Record<string, unknown> | null;
   txHash: string | null;
@@ -31,6 +30,7 @@ export class QuoteDto implements Omit<Quote, 'consumedAt' | 'createdAt'> {
   rate: string;
   tokenId: string;
   priceImpact: string | null;
+  settlementAmount: string | null;
   expiresAt: Date;
 }
 
@@ -39,6 +39,6 @@ export class RailDto implements Omit<TokenRail, 'confirmations'> {
   tokenId: string;
   chainId: number;
   network: string;
-  tokenAddress: Address;
-  paymentAddress: Address;
+  tokenAddress: string;
+  paymentAddress: string;
 }

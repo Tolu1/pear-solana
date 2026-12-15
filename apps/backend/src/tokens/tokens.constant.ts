@@ -1,6 +1,9 @@
 import { base, baseSepolia, lisk } from 'viem/chains';
 import { arc, arcTestnet } from '../blockchain/arc-chains.constant';
 import { type Token } from './interfaces/token.interface';
+import { PEAR_SOLANA_WALLET, USDC_MINT } from '../solana/solana.constant';
+
+export const SOLANA_NETWORK = 'solana';
 
 export const tokens: Token[] = [
   {
@@ -44,6 +47,16 @@ export const tokens: Token[] = [
         network: 'arc',
         tokenAddress: '0x3600000000000000000000000000000000000000',
         paymentAddress: '0x7DaB556963888254090B4C50378A6E208986842F',
+        confirmations: 1,
+      },
+      {
+        id: 'usdc-solana',
+        tokenId: 'usd-coin',
+        // Solana has no EVM chain id; 0 marks the rail as not EVM.
+        chainId: 0,
+        network: SOLANA_NETWORK,
+        tokenAddress: USDC_MINT,
+        paymentAddress: PEAR_SOLANA_WALLET,
         confirmations: 1,
       },
       {

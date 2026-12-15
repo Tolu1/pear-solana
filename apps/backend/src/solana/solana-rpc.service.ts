@@ -2,10 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   type SolanaGetBalanceApiResponse,
+  type SolanaLatestBlockhashApiResponse,
+  type SolanaTransactionApiResponse,
   type SolanaRpcApiResponse,
   type SolanaTokenAccountsApiResponse,
 } from './interfaces/solana-rpc-api-response.interface';
 import { type TokenHolding } from './interfaces/token-holding.interface';
+import { type ConfirmedTransaction } from './interfaces/confirmed-transaction.interface';
 import {
   SOL_DECIMALS,
   TOKEN_PROGRAM_IDS,
@@ -53,6 +56,47 @@ export class SolanaRpcService {
     }
 
     return [...holdings.values()].filter((holding) => holding.rawAmount > 0n);
+  }
+
+  async getLatestBlockhash(): Promise<string> {
+    const { value } = await this.call<SolanaLatestBlockhashApiResponse>(
+      'getLatestBlockhash',
+      [{ commitment: 'confirmed' }],
+    );
+    return value.blockhash;
+  }
+
+  /** A confirmed transaction, or null if it hasn't confirmed (yet). */
+  async getConfirmedTransaction(
+    signature: string,
+  ): Promise<ConfirmedTransaction | null> {
+    const tx = await this.call<SolanaTransactionApiResponse>('getTransaction', [
+      signature,
+      {
+        commitment: 'confirmed',
+        encoding: 'jsonParsed',
+        maxSupportedTransactionVersion: 0,
+      },
+    ]);
+    if (!tx?.meta) return null;
+
+    const { meta } = tx;
+    const balance = (
+      list: typeof meta.preTokenBalances,
+      owner: string,
+      mint: string,
+    ) =>
+      (list ?? [])
+        .filter((entry) => entry.owner === owner && entry.mint === mint)
+        .reduce((sum, entry) => sum + BigInt(entry.uiTokenAmount.amount), 0n);
+
+    return {
+      succeeded: meta.err === null,
+      feePayer: tx.transaction.message.accountKeys[0]?.pubkey ?? '',
+      tokenBalanceChange: (owner, mint) =>
+        balance(meta.postTokenBalances, owner, mint) -
+        balance(meta.preTokenBalances, owner, mint),
+    };
   }
 
   private async call<T>(method: string, params: unknown[]): Promise<T> {

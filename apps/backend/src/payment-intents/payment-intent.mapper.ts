@@ -1,4 +1,3 @@
-import { type Address } from 'viem';
 import { PaymentIntentStatus } from './enums/payment-intent-status.enum';
 import { paymentIntents } from './payment-intents.schema';
 import { PaymentIntent } from './interfaces/payment-intent.interface';
@@ -15,7 +14,7 @@ export class PaymentIntentMapper {
     return {
       id: intentRow.id,
       status: intentRow.status as PaymentIntentStatus,
-      fromAddress: intentRow.fromAddress as Address,
+      fromAddress: intentRow.fromAddress,
       merchantDomain: intentRow.merchantDomain,
       metadata: intentRow.metadata as Record<string, unknown> | null,
       txHash: intentRow.txHash,
@@ -48,6 +47,7 @@ export class PaymentIntentMapper {
         rate: intent.quote.rate,
         tokenId: intent.quote.tokenId,
         priceImpact: intent.quote.priceImpact,
+        settlementAmount: intent.quote.settlementAmount,
         expiresAt: intent.quote.expiresAt,
       },
       rail: {

@@ -11,6 +11,8 @@ export class QuoteResponseDto implements Quote {
   tokenId: string;
   /** Swap price impact as a fraction (0.02 is 2%); null when no swap is needed. */
   priceImpact: string | null;
+  /** USDC Pear must receive on Solana; null for EVM quotes. */
+  settlementAmount: string | null;
   expiresAt: Date;
   consumedAt: Date | null;
   createdAt: Date;

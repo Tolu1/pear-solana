@@ -9,6 +9,7 @@ export const quotes = pgTable('quotes', {
   rate: decimal({ precision: 30, scale: 18 }).notNull(),
   tokenId: varchar({ length: 64 }).notNull(),
   priceImpact: decimal({ precision: 10, scale: 8 }),
+  settlementAmount: decimal({ precision: 30, scale: 6 }),
   expiresAt: timestamp().notNull(),
   consumedAt: timestamp(),
   createdAt: timestamp().defaultNow().notNull(),

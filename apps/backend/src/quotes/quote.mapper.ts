@@ -13,6 +13,7 @@ export class QuoteMapper {
       rate: quote.rate,
       tokenId: quote.tokenId,
       priceImpact: quote.priceImpact,
+      settlementAmount: quote.settlementAmount,
       expiresAt: quote.expiresAt,
       consumedAt: quote.consumedAt,
       createdAt: quote.createdAt,

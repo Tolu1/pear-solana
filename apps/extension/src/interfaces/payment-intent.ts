@@ -1,5 +1,3 @@
-import type { Address } from "viem";
-
 export interface PaymentIntent {
   id: string;
   quoteId: string;
@@ -7,11 +5,10 @@ export interface PaymentIntent {
   status: PaymentIntentStatus;
   amount: string;
   currencyCode: string;
-  cryptoAmount: bigint;
+  /** What the payer pays, in whole tokens. */
+  cryptoAmount: string;
   tokenId: string;
-  contractAddress: Address;
-  paymentAddress: Address;
-  fromAddress: Address;
+  fromAddress: string;
   merchantDomain: string;
   metadata: Record<string, unknown> | null;
   expiresAt: Date;
