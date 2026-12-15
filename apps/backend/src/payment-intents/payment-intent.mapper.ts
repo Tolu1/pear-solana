@@ -47,6 +47,7 @@ export class PaymentIntentMapper {
         cryptoAmount: intent.quote.cryptoAmount,
         rate: intent.quote.rate,
         tokenId: intent.quote.tokenId,
+        priceImpact: intent.quote.priceImpact,
         expiresAt: intent.quote.expiresAt,
       },
       rail: {

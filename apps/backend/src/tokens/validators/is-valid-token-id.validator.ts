@@ -7,6 +7,7 @@ import {
   ValidatorConstraintInterface,
 } from 'class-validator';
 import { TokensService } from '../tokens.service';
+import { isSolanaAddress } from '../../solana/solana.constant';
 
 @ValidatorConstraint({ name: 'IsValidTokenId', async: false })
 @Injectable()
@@ -15,6 +16,8 @@ export class IsValidTokenIdConstraint implements ValidatorConstraintInterface {
 
   validate(value: unknown): boolean {
     if (typeof value !== 'string') return false;
+    // Any Solana token is quoted by its mint address.
+    if (isSolanaAddress(value)) return true;
     try {
       this.tokensService.findOne(value);
       return true;

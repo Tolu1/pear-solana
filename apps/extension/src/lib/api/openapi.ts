@@ -88,6 +88,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/wallets/{address}/tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A Solana wallet's tokens with CoinGecko prices and safety checks */
+        get: operations["WalletTokensController_findAll"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/payment-intents": {
         parameters: {
             query?: never;
@@ -263,15 +280,47 @@ export interface components {
             id: string;
             amount: string;
             currencyCode: Record<string, never>;
+            cardFee: string;
             cryptoAmount: string;
             rate: string;
             tokenId: string;
+            priceImpact: string | null;
             /** Format: date-time */
             expiresAt: string;
             /** Format: date-time */
             consumedAt: string | null;
             /** Format: date-time */
             createdAt: string;
+        };
+        /** @enum {string} */
+        SafetyVerdict: "trusted" | "passed" | "warning" | "blocked";
+        /** @enum {string} */
+        SafetyReason: "no_market_data" | "honeypot" | "freeze_authority" | "low_liquidity" | "top_holders" | "mint_authority" | "low_score";
+        TokenFactsDto: {
+            gtScore: number | null;
+            verified: boolean;
+            mintAuthority: boolean | null;
+            freezeAuthority: boolean | null;
+            isHoneypot: boolean | null;
+            top10HoldersPct: number | null;
+            liquidityUsd: number | null;
+        };
+        TokenSafetyDto: {
+            verdict: components["schemas"]["SafetyVerdict"];
+            reasons: components["schemas"]["SafetyReason"][];
+            facts: components["schemas"]["TokenFactsDto"] | null;
+        };
+        WalletTokenResponseDto: {
+            mint: string;
+            symbol: string;
+            name: string;
+            imageUrl: string | null;
+            decimals: number;
+            amount: string;
+            spendableAmount: string;
+            priceUsd: number | null;
+            valueUsd: number | null;
+            safety: components["schemas"]["TokenSafetyDto"];
         };
         CreatePaymentIntentDto: {
             quoteId: string;
@@ -284,9 +333,11 @@ export interface components {
             id: string;
             amount: string;
             currencyCode: Record<string, never>;
+            cardFee: string;
             cryptoAmount: string;
             rate: string;
             tokenId: string;
+            priceImpact: string | null;
             /** Format: date-time */
             expiresAt: string;
         };
@@ -320,11 +371,21 @@ export interface components {
             /** @enum {string} */
             status: "requires_transfer" | "processing" | "succeeded" | "canceled" | "expired";
         };
+        BillingAddressDto: {
+            line1: string;
+            line2: string | null;
+            city: string;
+            state: string;
+            zip: string;
+            country: string;
+        };
         VirtualCardResponseDto: {
             number: string;
             expiry: string;
             cvv: string;
             name: string;
+            billingEmail: string;
+            billingAddress: components["schemas"]["BillingAddressDto"];
         };
         SubmitPaymentIntentDto: {
             txHash: string;
@@ -453,6 +514,27 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    WalletTokensController_findAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                address: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalletTokenResponseDto"][];
+                };
             };
         };
     };

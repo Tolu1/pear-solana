@@ -30,6 +30,7 @@ export class QuoteDto implements Omit<Quote, 'consumedAt' | 'createdAt'> {
   cryptoAmount: string;
   rate: string;
   tokenId: string;
+  priceImpact: string | null;
   expiresAt: Date;
 }
 

@@ -1,6 +1,7 @@
 import { useDisconnectWallet } from "@/hooks/use-disconnect-wallet";
 import { useWalletStore } from "@/stores/wallet.store";
 import { Button } from "@/components/ui/button";
+import { SolanaMark } from "@/components/network-badge";
 
 function Header() {
   const address = useWalletStore((state) => state.address);
@@ -15,13 +16,17 @@ function Header() {
     : "";
 
   return (
-    <div className="h-[52px] p-6 flex justify-between items-center border-b border-[#0E140E]/80">
-      <div className="border-[#2F4439] border flex items-center justify-center h-[22px] p-1 bg-[#FFED9B] rounded-[15px]">
-        <p className="text-xs text-[#0E140E]/80">{formattedAddress}</p>
+    <div className="flex h-[52px] items-center justify-between border-b border-[#0E140E]/80 p-6">
+      <div className="flex h-[22px] items-center overflow-hidden rounded-[15px] border border-[#2F4439] bg-[#FFED9B]">
+        <span className="flex h-full items-center gap-1.5 border-r border-[#2F4439] bg-[#0E140E] px-2 font-mono text-[11px] font-bold tracking-[-0.06em] text-[#FFED9B]">
+          <SolanaMark />
+          SOLANA
+        </span>
+        <p className="px-2 text-xs text-[#0E140E]/80">{formattedAddress}</p>
       </div>
       <Button
         size="sm"
-        className="bg-red-900 h-[25px] hover:bg-red-800 text-white/95 rounded-full"
+        className="h-[25px] rounded-full bg-red-900 text-white/95 hover:bg-red-800"
         onClick={handleDisconnect}
       >
         Disconnect

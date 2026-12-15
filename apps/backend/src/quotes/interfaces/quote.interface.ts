@@ -8,6 +8,8 @@ export interface Quote {
   cryptoAmount: string;
   rate: string;
   tokenId: string;
+  /** Swap price impact as a fraction (0.02 is 2%); null when no swap is needed. */
+  priceImpact: string | null;
   expiresAt: Date;
   consumedAt: Date | null;
   createdAt: Date;

@@ -52,7 +52,11 @@ describe('CoinGeckoService', () => {
       const result = await service.getPrice('usd-coin', 'USD');
 
       expect(result).toBe('0.37');
-      expect(cache.set).toHaveBeenCalledWith('coingecko:usd-coin:usd', '0.37');
+      expect(cache.set).toHaveBeenCalledWith(
+        'coingecko:usd-coin:usd',
+        '0.37',
+        30_000,
+      );
     });
 
     it('sends the API key as a header when configured', async () => {
@@ -64,10 +68,12 @@ describe('CoinGeckoService', () => {
       await service.getPrice('usd-coin', 'USD');
 
       const [url, options] = fetchSpy.mock.calls[0] as [string, RequestInit];
-      expect(url).toContain('/coins/usd-coin');
+      expect(url).toContain(
+        'https://pro-api.coingecko.com/api/v3/coins/usd-coin',
+      );
       expect(options.headers).toMatchObject({
         accept: 'application/json',
-        'x-cg-demo-api-key': 'test-coingecko-key',
+        'x-cg-pro-api-key': 'test-coingecko-key',
       });
     });
 

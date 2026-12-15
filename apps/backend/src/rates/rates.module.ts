@@ -5,8 +5,8 @@ import { FiatToCryptoService } from './fiat-to-crypto.service';
 import { TokensModule } from '../tokens/tokens.module';
 
 @Module({
-  imports: [CacheModule.register({ ttl: 30_000, max: 100 }), TokensModule],
+  imports: [CacheModule.register({ ttl: 30_000, max: 1000 }), TokensModule],
   providers: [CoinGeckoService, FiatToCryptoService],
-  exports: [FiatToCryptoService],
+  exports: [CoinGeckoService, FiatToCryptoService],
 })
 export class RatesModule {}

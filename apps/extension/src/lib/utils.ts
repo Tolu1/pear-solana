@@ -22,3 +22,26 @@ export function formatTokenAmount(amount: string, maxDecimals = 4) {
     maximumFractionDigits: maxDecimals,
   });
 }
+
+/** Short token amount: 9.4M, 6.1, 0.0042. */
+export function formatCompactAmount(amount: string) {
+  const value = Number(amount);
+  if (value >= 100_000) {
+    return value.toLocaleString("en", {
+      notation: "compact",
+      maximumFractionDigits: 2,
+    });
+  }
+  return value.toLocaleString("en", {
+    maximumSignificantDigits: value >= 1 ? 6 : 3,
+  });
+}
+
+export function formatUsd(value: number | null) {
+  if (value === null) return "—";
+  return value.toLocaleString("en", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 2,
+  });
+}

@@ -1,4 +1,4 @@
-import BalanceDisplay from "./_components/balance-display";
+import PayTokenCard from "./_components/pay-token-card";
 import { usePaymentScreenStore } from "@/stores/payment-screen.store";
 import GoToPaymentPage from "./_components/go-to-payment-page";
 import Scanning from "./_components/scanning";
@@ -70,7 +70,7 @@ function Page() {
 
   return (
     <div className="flex h-full flex-col p-6">
-      <BalanceDisplay />
+      <PayTokenCard />
       <div className="flex-1">{renderMainContent()}</div>
       <div>{renderBottomActions()}</div>
     </div>

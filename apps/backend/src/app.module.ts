@@ -12,6 +12,7 @@ import { PaymentIntentsModule } from './payment-intents/payment-intents.module';
 import { VirtualCardModule } from './virtual-card/virtual-card.module';
 import { BlockchainModule } from './blockchain/blockchain.module';
 import { BetaAccessModule } from './beta-access/beta-access.module';
+import { WalletTokensModule } from './wallet-tokens/wallet-tokens.module';
 
 @Module({
   imports: [
@@ -23,6 +24,8 @@ import { BetaAccessModule } from './beta-access/beta-access.module';
         SERVICE_API_KEY: Joi.string().required(),
         ARC_RAIL_WALLET_PRIVATE_KEY: Joi.string().required(),
         DEMO_CARD_ID: Joi.string().allow('').optional(),
+        SOLANA_RPC_URL: Joi.string().uri().allow('').optional(),
+        JUPITER_API_URL: Joi.string().uri().allow('').optional(),
       }),
     }),
     ClsModule.forRoot({
@@ -41,6 +44,7 @@ import { BetaAccessModule } from './beta-access/beta-access.module';
     VirtualCardModule,
     BlockchainModule,
     BetaAccessModule,
+    WalletTokensModule,
   ],
   controllers: [HealthController],
 })

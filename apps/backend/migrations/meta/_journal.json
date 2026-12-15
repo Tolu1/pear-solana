@@ -71,6 +71,13 @@
       "when": 1791829257491,
       "tag": "0009_empty_misty_knight",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797155556584,
+      "tag": "0010_tiny_secret_warriors",
+      "breakpoints": true
     }
   ]
 }

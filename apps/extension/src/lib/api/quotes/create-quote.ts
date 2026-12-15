@@ -18,8 +18,11 @@ function mapper(data: Awaited<ReturnType<typeof fetcher>>): Quote {
     id: data.id,
     amount: data.amount,
     currencyCode: String(data.currencyCode),
+    cardFee: data.cardFee,
     cryptoAmount: data.cryptoAmount,
+    rate: data.rate,
     tokenId: data.tokenId,
+    priceImpact: data.priceImpact === null ? null : Number(data.priceImpact),
     expiresAt: new Date(data.expiresAt),
     createdAt: new Date(data.createdAt),
   };

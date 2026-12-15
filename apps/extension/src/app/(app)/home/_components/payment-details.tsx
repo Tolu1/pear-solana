@@ -1,12 +1,15 @@
-import { useAccount } from "wagmi";
 import { useDetectedPaymentStore } from "@/stores/detected-payment.store";
 import { useQuoteStore } from "@/stores/quote.store";
-import { formatTokenAmount, getCurrencySymbol } from "@/lib/utils";
+import {
+  formatCompactAmount,
+  formatTokenAmount,
+  getCurrencySymbol,
+} from "@/lib/utils";
+import { CoinGeckoCredit } from "@/components/safety-badge";
 
 function PaymentDetails() {
   const { payment } = useDetectedPaymentStore();
-  const { quote } = useQuoteStore();
-  const { chain } = useAccount();
+  const { quote, payWith } = useQuoteStore();
 
   if (!payment) return null;
 
@@ -101,29 +104,42 @@ function PaymentDetails() {
         </div>
       </div>
       <div className="flex flex-col gap-2 rounded-[16px] bg-[#FFFFFF]/72 p-2.5 text-xs tracking-[-0.04em] text-[#0E140E]/70">
-        {/* TODO: backend needs to return exchangeRate, networkFee, serviceFee on QuoteResponseDto
-        <div className="flex h-[15px] justify-between">
-          <p>Conversion Rate:</p>
-          <p className="font-mono tracking-normal">1 ETH = $3,727.27 EUR</p>
-        </div>
-        <div className="flex h-[15px] justify-between">
-          <p>Network Fee:</p>
-          <p className="font-mono tracking-normal">~ $0.341 EUR</p>
-        </div>
-        <div className="flex h-[15px] justify-between">
-          <p>Pear Fee:</p>
-          <p className="font-mono tracking-normal">~ $0.076 EUR</p>
-        </div>
-        <div className="h-[1px] bg-[#D6D58B]" />
-        */}
-        <div className="flex h-[15px] justify-between font-bold">
+        {quote && payWith && (
+          <>
+            <div className="flex h-[15px] justify-between">
+              <p>Price</p>
+              <p className="font-mono tracking-normal">
+                1 {payWith.symbol} ={" "}
+                {payWith.priceUsd === null
+                  ? "—"
+                  : `$${formatTokenAmount(String(payWith.priceUsd), 8)}`}
+              </p>
+            </div>
+            <div className="flex h-[15px] justify-between">
+              <p>Fees</p>
+              <p className="font-mono tracking-normal">
+                {currencySymbol}
+                {formatTokenAmount(quote.cardFee, 2)}
+              </p>
+            </div>
+            <div className="h-[1px] bg-[#D6D58B]" />
+          </>
+        )}
+        <div className="flex h-[15px] justify-between font-bold text-[#0E140E]">
           <p>You&rsquo;ll pay</p>
           <p className="font-mono tracking-normal">
-            {quote
-              ? `${formatTokenAmount(quote.cryptoAmount)} USDC on ${chain?.name}`
+            {quote && payWith
+              ? `${formatCompactAmount(quote.cryptoAmount)} ${payWith.symbol}`
               : "—"}
           </p>
         </div>
+        {payWith?.highPriceImpact && (
+          <p className="rounded-[8px] border border-[#7D4016]/45 bg-[#FFED9B] px-2 py-1 text-[11px] text-[#7D4016]">
+            Swapping {payWith.symbol} moves its price by more than 2%, so you
+            pay more than its market price.
+          </p>
+        )}
+        <CoinGeckoCredit>Prices by</CoinGeckoCredit>
       </div>
       <p className="text-center text-[10px] leading-[11px] tracking-[-0.06em] text-[#0E140E]/68">
         By clicking pay, you authorize Pear to process this payment
